@@ -61,11 +61,15 @@
    - `00001_profiles.sql`: 프로필 테이블  
    - `00002_presentation_teams.sql`: 발표 팀·단원용 테이블 및 `profiles.role` 추가  
    - `00003_seed_textbook_units.sql`: 3·4·5·6학년 교과서 단원 시드 데이터  
-4. **교수자 계정 지정**: 발표 팀 구성·추첨은 교수자만 가능합니다. Supabase SQL Editor에서  
-   `update public.profiles set role = 'instructor' where id = '교수자_계정_uuid';`  
-   또는 이메일로:  
-   `update public.profiles set role = 'instructor' where email = '교수자@이메일';`  
-   을 실행해 해당 계정을 교수자로 설정합니다.
+4. **교수자 계정 지정**: 발표 팀 구성·추첨은 교수자만 가능합니다. Supabase SQL Editor에서 다음 중 하나를 실행합니다:
+   
+   ```sql
+   -- UUID로 지정
+   UPDATE public.profiles SET role = 'instructor' WHERE id = '교수자_계정_uuid';
+   
+   -- 또는 이메일로 지정
+   UPDATE public.profiles SET role = 'instructor' WHERE email = '교수자@이메일';
+   ```
 
 ## 교수자용: 학생 계정 미리 만들기
 
