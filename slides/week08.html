@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8주차: 생성형 AI를 활용한 멀티미디어 수업 자료 제작 - 초등영어와AI에듀테크</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 60px 80px;
+            background: white;
+            position: absolute;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .slide-subtitle {
+            font-size: 1.8rem;
+            color: #764ba2;
+            margin-bottom: 3rem;
+            font-weight: 400;
+        }
+
+        .slide h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 2rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .slide h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #555;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .slide ul, .slide ol {
+            font-size: 1.4rem;
+            line-height: 2;
+            margin-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide li {
+            margin-bottom: 0.8rem;
+        }
+
+        .slide p {
+            font-size: 1.4rem;
+            line-height: 2;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide strong {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .slide code {
+            background: #f5f5f5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+        }
+
+        .slide-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            margin: 2rem 0;
+            display: block;
+        }
+
+        .slide-image.center {
+            margin: 2rem auto;
+        }
+
+        .slide-image.full-width {
+            width: 100%;
+        }
+
+        .slide-image.medium {
+            max-width: 70%;
+            margin: 2rem auto;
+        }
+
+        .slide-image.small {
+            max-width: 50%;
+            margin: 2rem auto;
+        }
+
+        .title-slide {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .title-slide .slide-title {
+            color: white;
+            font-size: 4rem;
+            margin-bottom: 2rem;
+        }
+
+        .title-slide .slide-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 2rem;
+        }
+
+        .summary-slide {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .summary-slide h2 {
+            color: white;
+            border-bottom-color: white;
+        }
+
+        .summary-slide h3 {
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .summary-slide strong {
+            color: white;
+        }
+
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .nav-btn:hover {
+            background: rgba(102, 126, 234, 1);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:active {
+            transform: translateY(0);
+        }
+
+        .slide-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #667eea;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .slide {
+                display: block !important;
+                page-break-after: always;
+                position: relative;
+            }
+            .nav-controls, .slide-indicator {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 30px;
+            }
+            .slide-title {
+                font-size: 2.5rem;
+            }
+            .slide h2 {
+                font-size: 2rem;
+            }
+            .slide h3 {
+                font-size: 1.5rem;
+            }
+            .slide ul, .slide ol, .slide p {
+                font-size: 1.2rem;
+            }
+            .slide-image {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Slide 1: Title -->
+        <section class="slide active title-slide">
+            <h1 class="slide-title">8주차: 생성형 AI를 활용한 멀티미디어 수업 자료 제작</h1>
+            <p class="slide-subtitle">초등영어와AI에듀테크</p>
+        </section>
+        <!-- Slide 2 -->
+        <section class="slide ">
+            <h2>오늘의 학습 목표</h2>
+            <ol>
+            <li>생성형 AI의 종류와 특징 이해</li>
+            <li>생성형 AI를 활용한 시각 자료 제작</li>
+            <li>생성형 AI를 활용한 음성 자료 제작</li>
+            <li>교과서 기반 멀티미디어 자료 개발</li>
+            </ol>
+        </section>
+        <!-- Slide 3 -->
+        <section class="slide ">
+            <h2>생성형 AI란?</h2>
+            <img src="https://images.unsplash.com/photo-1676299080923-53ad714d674d?w=800&auto=format&fit=crop" alt="생성형 AI" class="slide-image">
+            <h3>정의</h3>
+            <ul>
+            <li><strong>Generative AI</strong>: 새로운 콘텐츠를 생성하는 AI</li>
+            <li>텍스트, 이미지, 음성, 비디오 등 다양한 형태</li>
+            </ul>
+            <h3>종류</h3>
+            <ul>
+            <li><strong>텍스트 생성</strong>: ChatGPT, Claude</li>
+            <li><strong>이미지 생성</strong>: DALL-E, Midjourney, Stable Diffusion</li>
+            <li><strong>음성 생성</strong>: TTS (Text-to-Speech), 음성 합성</li>
+            </ul>
+        </section>
+        <!-- Slide 4 -->
+        <section class="slide ">
+            <h2>생성형 AI의 특징</h2>
+            <h3>장점</h3>
+            <ul>
+            <li>빠른 자료 제작</li>
+            <li>다양한 스타일 생성</li>
+            <li>개인화된 콘텐츠</li>
+            </ul>
+            <h3>한계</h3>
+            <ul>
+            <li>품질의 일관성 부족</li>
+            <li>저작권 이슈</li>
+            <li>사실 확인 필요</li>
+            </ul>
+        </section>
+        <!-- Slide 5 -->
+        <section class="slide ">
+            <h2>이미지 생성 AI 도구</h2>
+            <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=800&auto=format&fit=crop" alt="AI 이미지 생성" class="slide-image">
+            <h3>DALL-E (OpenAI)</h3>
+            <ul>
+            <li><strong>특징</strong>: 정확한 프롬프트 이해</li>
+            <li><strong>활용</strong>: 교육용 일러스트, 단어 카드</li>
+            </ul>
+            <h3>Midjourney</h3>
+            <ul>
+            <li><strong>특징</strong>: 예술적 품질, 다양한 스타일</li>
+            <li><strong>활용</strong>: 스토리텔링 장면, 포스터</li>
+            </ul>
+        </section>
+        <!-- Slide 6 -->
+        <section class="slide ">
+            <h2>이미지 생성 AI 도구 (계속)</h2>
+            <h3>Stable Diffusion</h3>
+            <ul>
+            <li><strong>특징</strong>: 오픈소스, 커스터마이징 가능</li>
+            <li><strong>활용</strong>: 다양한 교육 자료</li>
+            </ul>
+            <h3>Canva AI</h3>
+            <ul>
+            <li><strong>특징</strong>: 사용하기 쉬움, 템플릿 제공</li>
+            <li><strong>활용</strong>: 프레젠테이션, 포스터</li>
+            </ul>
+        </section>
+        <!-- Slide 7 -->
+        <section class="slide ">
+            <h2>이미지 생성 프롬프트 작성법</h2>
+            <h3>효과적인 프롬프트 구성</h3>
+            <ol>
+            <li><strong>주제</strong>: 무엇을 그릴 것인가?</li>
+            <li><strong>스타일</strong>: 어떤 스타일인가?</li>
+            <li><strong>세부사항</strong>: 색상, 구도, 분위기</li>
+            <li><strong>제약</strong>: 교육적, 적절한 내용</li>
+            </ol>
+            <h3>예시</h3>
+            <p>"초등학생을 위한 영어 단어 카드, 'apple' 단어,</p>
+            <p>밝고 친근한 일러스트 스타일, 흰색 배경,</p>
+            <p>한국 초등학교 교실에 적합한 디자인"</p>
+        </section>
+        <!-- Slide 8 -->
+        <section class="slide ">
+            <h2>시각 자료 제작: 영어 단어 카드</h2>
+            <h3>제작 과정</h3>
+            <ol>
+            <li><strong>단어 선택</strong>: 교과서 단원의 핵심 단어</li>
+            <li><strong>프롬프트 작성</strong>: 명확하고 구체적으로</li>
+            <li><strong>이미지 생성</strong>: AI 도구 활용</li>
+            <li><strong>검토 및 수정</strong>: 교육적 적절성 확인</li>
+            <li><strong>카드 제작</strong>: 단어와 이미지 결합</li>
+            </ol>
+        </section>
+        <!-- Slide 9 -->
+        <section class="slide ">
+            <h2>시각 자료 제작: 스토리텔링 장면</h2>
+            <h3>제작 과정</h3>
+            <ol>
+            <li><strong>스토리 분석</strong>: 교과서 스토리 내용</li>
+            <li><strong>장면 선정</strong>: 주요 장면 선택</li>
+            <li><strong>프롬프트 작성</strong>: 장면 묘사</li>
+            <li><strong>이미지 생성</strong>: 일관된 스타일 유지</li>
+            <li><strong>스토리보드 제작</strong>: 순서대로 배열</li>
+            </ol>
+        </section>
+        <!-- Slide 10 -->
+        <section class="slide ">
+            <h2>음성 생성 AI 도구</h2>
+            <h3>TTS (Text-to-Speech) 도구</h3>
+            <ul>
+            <li><strong>Google TTS</strong>: 자연스러운 음성</li>
+            <li><strong>Amazon Polly</strong>: 다양한 음성 옵션</li>
+            <li><strong>ElevenLabs</strong>: 고품질 음성 합성</li>
+            </ul>
+            <h3>특징</h3>
+            <ul>
+            <li>다양한 언어 및 억양</li>
+            <li>속도 및 톤 조절</li>
+            <li>자연스러운 발음</li>
+            </ul>
+        </section>
+        <!-- Slide 11 -->
+        <section class="slide ">
+            <h2>음성 자료 제작: 듣기 스크립트</h2>
+            <h3>제작 과정</h3>
+            <ol>
+            <li><strong>스크립트 작성</strong>: 교과서 기반 대화문</li>
+            <li><strong>음성 선택</strong>: 적절한 화자 음성</li>
+            <li><strong>음성 생성</strong>: TTS 도구 활용</li>
+            <li><strong>검토</strong>: 발음, 속도, 자연스러움 확인</li>
+            <li><strong>편집</strong>: 필요시 음성 편집</li>
+            </ol>
+        </section>
+        <!-- Slide 12 -->
+        <section class="slide ">
+            <h2>음성 자료 제작: 주요 표현 챈트</h2>
+            <h3>제작 과정</h3>
+            <ol>
+            <li><strong>표현 선정</strong>: 교과서 핵심 표현</li>
+            <li><strong>리듬 구성</strong>: 챈트 리듬 설계</li>
+            <li><strong>음성 생성</strong>: 리듬에 맞춘 음성</li>
+            <li><strong>배경음악</strong>: 필요시 BGM 추가</li>
+            <li><strong>최종 편집</strong>: 완성도 높이기</li>
+            </ol>
+        </section>
+        <!-- Slide 13 -->
+        <section class="slide ">
+            <h2>교과서 기반 자료 제작 예시</h2>
+            <h3>단원: "What would you like?" (초등 5학년)</h3>
+            <h3>시각 자료</h3>
+            <ul>
+            <li>음식 단어 카드 (apple, pizza, hamburger 등)</li>
+            <li>레스토랑 장면 이미지</li>
+            <li>주문 상황 일러스트</li>
+            </ul>
+            <h3>음성 자료</h3>
+            <ul>
+            <li>주문 대화 듣기 스크립트</li>
+            <li>음식 단어 발음 연습</li>
+            <li>주문 표현 챈트</li>
+            </ul>
+        </section>
+        <!-- Slide 14 -->
+        <section class="slide ">
+            <h2>멀티미디어 자료 통합 활용</h2>
+            <h3>수업 흐름</h3>
+            <ol>
+            <li><strong>도입</strong>: 생성된 이미지로 단어 학습</li>
+            <li><strong>전개</strong>: 음성 자료로 듣기 연습</li>
+            <li><strong>활동</strong>: 시각 자료를 활용한 말하기</li>
+            <li><strong>정리</strong>: 챈트로 표현 복습</li>
+            </ol>
+        </section>
+        <!-- Slide 15 -->
+        <section class="slide ">
+            <h2>자료 제작 시 고려사항</h2>
+            <h3>교육적 적절성</h3>
+            <ul>
+            <li>학습자 수준에 맞는 내용</li>
+            <li>교육 목표와의 일치</li>
+            <li>문화적 적절성</li>
+            </ul>
+            <h3>기술적 품질</h3>
+            <ul>
+            <li>이미지 해상도</li>
+            <li>음성 명확도</li>
+            <li>파일 형식 및 크기</li>
+            </ul>
+        </section>
+        <!-- Slide 16 -->
+        <section class="slide ">
+            <h2>저작권 및 윤리</h2>
+            <h3>주의사항</h3>
+            <ul>
+            <li>AI 생성물의 저작권</li>
+            <li>학생 이미지 사용 금지</li>
+            <li>부적절한 콘텐츠 필터링</li>
+            <li>출처 명시</li>
+            </ul>
+            <h3>권장 사항</h3>
+            <ul>
+            <li>교육 목적으로만 사용</li>
+            <li>생성 과정 투명하게 공개</li>
+            <li>학생 개인정보 보호</li>
+            </ul>
+        </section>
+        <!-- Slide 17 -->
+        <section class="slide ">
+            <h2>실습 활동</h2>
+            <h3>팀별 과제</h3>
+            <ol>
+            <li>교과서 한 단원 선택</li>
+            <li>시각 자료 제작 (단어 카드 또는 스토리 장면)</li>
+            <li>음성 자료 제작 (듣기 스크립트 또는 챈트)</li>
+            <li>자료 통합 활용 방안 제시</li>
+            </ol>
+            <h3>발표</h3>
+            <ul>
+            <li>제작한 자료 시연</li>
+            <li>프롬프트 공유</li>
+            <li>활용 방안 설명</li>
+            </ul>
+        </section>
+        <!-- Slide 18 -->
+        <section class="slide ">
+            <h2>자료 제작 체크리스트</h2>
+            <h3>시각 자료</h3>
+            <ul>
+            <li>[ ] 교과서 단원과의 연계</li>
+            <li>[ ] 명확한 프롬프트</li>
+            <li>[ ] 교육적 적절성</li>
+            <li>[ ] 일관된 스타일</li>
+            <li>[ ] 적절한 해상도</li>
+            </ul>
+        </section>
+        <!-- Slide 19 -->
+        <section class="slide ">
+            <h2>자료 제작 체크리스트 (계속)</h2>
+            <h3>음성 자료</h3>
+            <ul>
+            <li>[ ] 정확한 스크립트</li>
+            <li>[ ] 자연스러운 발음</li>
+            <li>[ ] 적절한 속도</li>
+            <li>[ ] 명확한 음질</li>
+            <li>[ ] 교육 목적 부합</li>
+            </ul>
+        </section>
+        <!-- Slide 20 -->
+        <section class="slide ">
+            <h2>다음 주차 예고</h2>
+            <h3>9주차: 대규모 언어 모델을 활용한 수업 지도안 및 평가 루브릭 작성</h3>
+            <ul>
+            <li>LLM을 활용한 지도안 작성 방법</li>
+            <li>평가 루브릭 작성 실습</li>
+            </ul>
+            <h3>준비사항</h3>
+            <ul>
+            <li>교과서 단원 준비</li>
+            <li>지도안 양식 확인</li>
+            </ul>
+        </section>
+        <!-- Slide 21 -->
+        <section class="slide summary-slide">
+            <h2>요약</h2>
+            <h3>핵심 내용</h3>
+            <ul>
+            <li><strong>생성형 AI</strong>: 텍스트, 이미지, 음성 생성</li>
+            <li><strong>시각 자료</strong>: 단어 카드, 스토리 장면</li>
+            <li><strong>음성 자료</strong>: 듣기 스크립트, 챈트</li>
+            </ul>
+            <h3>주요 도구</h3>
+            <ul>
+            <li><strong>이미지</strong>: DALL-E, Midjourney, Stable Diffusion</li>
+            <li><strong>음성</strong>: Google TTS, Amazon Polly, ElevenLabs</li>
+            </ul>
+            <h3>다음 단계</h3>
+            <ul>
+            <li>LLM을 활용한 수업 지도안 및 루브릭 작성</li>
+            </ul>
+        </section>
+    </div>
+
+    <div class="slide-indicator">
+        <span id="current-slide">1</span> / <span id="total-slides">21</span>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="previousSlide()">이전</button>
+        <button class="nav-btn" onclick="nextSlide()">다음</button>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(index) {
+            if (index < 0) {
+                currentSlideIndex = totalSlides - 1;
+            } else if (index >= totalSlides) {
+                currentSlideIndex = 0;
+            } else {
+                currentSlideIndex = index;
+            }
+
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === currentSlideIndex) {
+                    slide.classList.add('active');
+                }
+            });
+
+            document.getElementById('current-slide').textContent = currentSlideIndex + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlideIndex + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlideIndex - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                previousSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                showSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                showSlide(totalSlides - 1);
+            }
+        });
+
+        // Touch gestures for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                nextSlide();
+            }
+            if (touchEndX > touchStartX + 50) {
+                previousSlide();
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

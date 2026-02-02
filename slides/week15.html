@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>15주차: 기말 수업 실연 (4) - 초등영어와AI에듀테크</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 60px 80px;
+            background: white;
+            position: absolute;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .slide-subtitle {
+            font-size: 1.8rem;
+            color: #764ba2;
+            margin-bottom: 3rem;
+            font-weight: 400;
+        }
+
+        .slide h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 2rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .slide h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #555;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .slide ul, .slide ol {
+            font-size: 1.4rem;
+            line-height: 2;
+            margin-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide li {
+            margin-bottom: 0.8rem;
+        }
+
+        .slide p {
+            font-size: 1.4rem;
+            line-height: 2;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide strong {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .slide code {
+            background: #f5f5f5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+        }
+
+        .slide-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            margin: 2rem 0;
+            display: block;
+        }
+
+        .slide-image.center {
+            margin: 2rem auto;
+        }
+
+        .slide-image.full-width {
+            width: 100%;
+        }
+
+        .slide-image.medium {
+            max-width: 70%;
+            margin: 2rem auto;
+        }
+
+        .slide-image.small {
+            max-width: 50%;
+            margin: 2rem auto;
+        }
+
+        .title-slide {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .title-slide .slide-title {
+            color: white;
+            font-size: 4rem;
+            margin-bottom: 2rem;
+        }
+
+        .title-slide .slide-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 2rem;
+        }
+
+        .summary-slide {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .summary-slide h2 {
+            color: white;
+            border-bottom-color: white;
+        }
+
+        .summary-slide h3 {
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .summary-slide strong {
+            color: white;
+        }
+
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .nav-btn:hover {
+            background: rgba(102, 126, 234, 1);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:active {
+            transform: translateY(0);
+        }
+
+        .slide-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #667eea;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .slide {
+                display: block !important;
+                page-break-after: always;
+                position: relative;
+            }
+            .nav-controls, .slide-indicator {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 30px;
+            }
+            .slide-title {
+                font-size: 2.5rem;
+            }
+            .slide h2 {
+                font-size: 2rem;
+            }
+            .slide h3 {
+                font-size: 1.5rem;
+            }
+            .slide ul, .slide ol, .slide p {
+                font-size: 1.2rem;
+            }
+            .slide-image {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Slide 1: Title -->
+        <section class="slide active title-slide">
+            <h1 class="slide-title">15주차: 기말 수업 실연 (4)</h1>
+            <p class="slide-subtitle">초등영어와AI에듀테크</p>
+        </section>
+        <!-- Slide 2 -->
+        <section class="slide ">
+            <h2>오늘의 학습 목표</h2>
+            <ol>
+            <li>마지막 수업 실연 관찰</li>
+            <li>전체 실연 종합 및 반성</li>
+            <li>강의 전체 성찰 및 마무리</li>
+            </ol>
+        </section>
+        <!-- Slide 3 -->
+        <section class="slide ">
+            <h2>실연 일정</h2>
+            <h3>오늘의 실연 팀</h3>
+            <ul>
+            <li>마지막 팀들의 실연</li>
+            <li>각 팀당 20-25분</li>
+            <li>질문 및 피드백: 5분</li>
+            </ul>
+            <h3>실연 형식</h3>
+            <ul>
+            <li>실제 수업 시연</li>
+            <li>AI 및 에듀테크 도구 활용</li>
+            <li>학습자 참여 시연</li>
+            </ul>
+        </section>
+        <!-- Slide 4 -->
+        <section class="slide ">
+            <h2>실연 평가 기준 (재확인)</h2>
+            <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop" alt="강의 마무리" class="slide-image">
+            <h3>내용 (40점)</h3>
+            <ul>
+            <li>수업 목표의 명확성</li>
+            <li>교과서와의 연계</li>
+            <li>학습 활동의 적절성</li>
+            </ul>
+            <h3>AI 및 에듀테크 활용 (30점)</h3>
+            <ul>
+            <li>다양한 도구의 통합 활용</li>
+            <li>효과적인 활용 방법</li>
+            <li>기술적 완성도</li>
+            </ul>
+        </section>
+        <!-- Slide 5 -->
+        <section class="slide ">
+            <h2>실연 평가 기준 (계속)</h2>
+            <h3>수업 운영 (20점)</h3>
+            <ul>
+            <li>시간 관리</li>
+            <li>학습자 참여 유도</li>
+            <li>피드백 제공</li>
+            </ul>
+            <h3>창의성 및 개선 (10점)</h3>
+            <ul>
+            <li>독창적인 아이디어</li>
+            <li>개선 가능성</li>
+            </ul>
+        </section>
+        <!-- Slide 6 -->
+        <section class="slide ">
+            <h2>실연 팀 9</h2>
+            <h3>팀 정보</h3>
+            <ul>
+            <li>팀명: [팀명]</li>
+            <li>단원: [단원명]</li>
+            <li>주요 활용 도구: [도구 목록]</li>
+            </ul>
+            <h3>실연 내용</h3>
+            <ul>
+            <li>수업 목표</li>
+            <li>주요 활동</li>
+            <li>AI 및 에듀테크 활용</li>
+            </ul>
+        </section>
+        <!-- Slide 7 -->
+        <section class="slide ">
+            <h2>실연 팀 10</h2>
+            <h3>팀 정보</h3>
+            <ul>
+            <li>팀명: [팀명]</li>
+            <li>단원: [단원명]</li>
+            <li>주요 활용 도구: [도구 목록]</li>
+            </ul>
+            <h3>실연 내용</h3>
+            <ul>
+            <li>수업 목표</li>
+            <li>주요 활동</li>
+            <li>AI 및 에듀테크 활용</li>
+            </ul>
+        </section>
+        <!-- Slide 8 -->
+        <section class="slide ">
+            <h2>전체 실연 종합</h2>
+            <h3>플랫폼별 활용 현황</h3>
+            <ul>
+            <li><strong>에듀테크</strong>: Padlet, Tooning, ZEP, AI 펭톡 등</li>
+            <li><strong>AI 도구</strong>: ChatGPT, Claude, 생성형 AI 등</li>
+            <li><strong>통합 활용</strong>: 다양한 도구의 효과적 결합</li>
+            </ul>
+        </section>
+        <!-- Slide 9 -->
+        <section class="slide ">
+            <h2>전체 실연 종합 (계속)</h2>
+            <h3>활동 유형별 분류</h3>
+            <ul>
+            <li><strong>음성 언어 활동</strong>: 말하기/듣기 중심</li>
+            <li><strong>문자 언어 활동</strong>: 읽기/쓰기 중심</li>
+            <li><strong>통합 활동</strong>: 음성+문자 언어 통합</li>
+            </ul>
+            <h3>학년별 특징</h3>
+            <ul>
+            <li>저학년: 단순하고 재미있는 활동</li>
+            <li>고학년: 복잡하고 의미 있는 활동</li>
+            </ul>
+        </section>
+        <!-- Slide 10 -->
+        <section class="slide ">
+            <h2>우수 사례 분석</h2>
+            <h3>가장 창의적인 활용</h3>
+            <ul>
+            <li>예상치 못한 도구 조합</li>
+            <li>새로운 활동 방식</li>
+            <li>효과적인 학습 목표 달성</li>
+            </ul>
+            <h3>가장 효과적인 활동</h3>
+            <ul>
+            <li>학습자 참여도가 높은 활동</li>
+            <li>명확한 학습 성과</li>
+            <li>확장 가능한 활동</li>
+            </ul>
+        </section>
+        <!-- Slide 11 -->
+        <section class="slide ">
+            <h2>공통 개선점</h2>
+            <h3>기술적 측면</h3>
+            <ul>
+            <li>인터넷 연결 안정성</li>
+            <li>기기 호환성</li>
+            <li>접근성 개선</li>
+            </ul>
+            <h3>교육적 측면</h3>
+            <ul>
+            <li>학습 목표 명확화</li>
+            <li>단계별 스캐폴딩</li>
+            <li>평가 방법 구체화</li>
+            </ul>
+        </section>
+        <!-- Slide 12 -->
+        <section class="slide ">
+            <h2>강의 전체 성찰</h2>
+            <h3>전반기 (1-6주차) 성찰</h3>
+            <ul>
+            <li>에듀테크 플랫폼 학습</li>
+            <li>학습 활동 개발</li>
+            <li>중간 발표</li>
+            </ul>
+            <h3>후반기 (7-15주차) 성찰</h3>
+            <ul>
+            <li>AI 및 LLM 이해</li>
+            <li>생성형 AI 활용</li>
+            <li>수업 실연</li>
+            </ul>
+        </section>
+        <!-- Slide 13 -->
+        <section class="slide ">
+            <h2>학습 성과</h2>
+            <h3>지식</h3>
+            <ul>
+            <li><strong>TPACK</strong> 개념 이해</li>
+            <li>에듀테크 플랫폼 활용법</li>
+            <li>AI 및 LLM 이해</li>
+            <li>프롬프트 엔지니어링</li>
+            </ul>
+            <h3>기술</h3>
+            <ul>
+            <li>학습 활동 개발 능력</li>
+            <li>수업 지도안 작성 능력</li>
+            <li>평가 루브릭 작성 능력</li>
+            <li>실제 수업 운영 능력</li>
+            </ul>
+        </section>
+        <!-- Slide 14 -->
+        <section class="slide ">
+            <h2>학습 성과 (계속)</h2>
+            <h3>태도</h3>
+            <ul>
+            <li>협력적 학습</li>
+            <li>창의적 사고</li>
+            <li>지속적 개선</li>
+            <li>동료 평가</li>
+            </ul>
+        </section>
+        <!-- Slide 15 -->
+        <section class="slide ">
+            <h2>향후 활용 방안</h2>
+            <h3>실제 수업 적용</h3>
+            <ul>
+            <li>개발한 활동을 실제 수업에 적용</li>
+            <li>지속적인 개선</li>
+            <li>학생 피드백 수집</li>
+            </ul>
+            <h3>지속적 학습</h3>
+            <ul>
+            <li>새로운 에듀테크 도구 탐색</li>
+            <li>AI 기술 발전 추적</li>
+            <li>동료 교사와의 협력</li>
+            </ul>
+        </section>
+        <!-- Slide 16 -->
+        <section class="slide ">
+            <h2>최종 토론</h2>
+            <h3>토론 주제</h3>
+            <ul>
+            <li>이 강의에서 가장 유용했던 것은?</li>
+            <li>실제 수업에 바로 적용하고 싶은 것은?</li>
+            <li>추가로 배우고 싶은 것은?</li>
+            </ul>
+        </section>
+        <!-- Slide 17 -->
+        <section class="slide ">
+            <h2>강의 마무리</h2>
+            <h3>감사 인사</h3>
+            <ul>
+            <li>모든 수강생들의 적극적 참여</li>
+            <li>다양한 아이디어 공유</li>
+            <li>협력적 학습 환경</li>
+            </ul>
+            <h3>최종 안내</h3>
+            <ul>
+            <li>평가 결과 공지</li>
+            <li>추가 자료 제공</li>
+            <li>지속적 소통</li>
+            </ul>
+        </section>
+        <!-- Slide 18 -->
+        <section class="slide summary-slide">
+            <h2>요약</h2>
+            <h3>강의 전체 요약</h3>
+            <ul>
+            <li><strong>에듀테크 활용</strong>: 다양한 플랫폼 학습 및 활용</li>
+            <li><strong>AI 활용</strong>: LLM 및 생성형 AI 이해 및 활용</li>
+            <li><strong>실전 적용</strong>: 수업 활동 개발 및 실연</li>
+            </ul>
+            <h3>핵심 학습</h3>
+            <ul>
+            <li><strong>통합 활용</strong>: AI와 에듀테크의 효과적 결합</li>
+            <li><strong>실전 능력</strong>: 실제 수업 운영 역량</li>
+            <li><strong>협력 학습</strong>: 동료 평가를 통한 성장</li>
+            </ul>
+            <h3>향후 과제</h3>
+            <ul>
+            <li>실제 수업에 적용</li>
+            <li>지속적 학습 및 개선</li>
+            <li>동료 교사와의 협력</li>
+            </ul>
+        </section>
+    </div>
+
+    <div class="slide-indicator">
+        <span id="current-slide">1</span> / <span id="total-slides">18</span>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="previousSlide()">이전</button>
+        <button class="nav-btn" onclick="nextSlide()">다음</button>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(index) {
+            if (index < 0) {
+                currentSlideIndex = totalSlides - 1;
+            } else if (index >= totalSlides) {
+                currentSlideIndex = 0;
+            } else {
+                currentSlideIndex = index;
+            }
+
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === currentSlideIndex) {
+                    slide.classList.add('active');
+                }
+            });
+
+            document.getElementById('current-slide').textContent = currentSlideIndex + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlideIndex + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlideIndex - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                previousSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                showSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                showSlide(totalSlides - 1);
+            }
+        });
+
+        // Touch gestures for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                nextSlide();
+            }
+            if (touchEndX > touchStartX + 50) {
+                previousSlide();
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7주차: 대규모 언어 모델(LLM)의 이해와 활용 - 초등영어와AI에듀테크</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 60px 80px;
+            background: white;
+            position: absolute;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .slide-subtitle {
+            font-size: 1.8rem;
+            color: #764ba2;
+            margin-bottom: 3rem;
+            font-weight: 400;
+        }
+
+        .slide h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 2rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        .slide h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #555;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .slide ul, .slide ol {
+            font-size: 1.4rem;
+            line-height: 2;
+            margin-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide li {
+            margin-bottom: 0.8rem;
+        }
+
+        .slide p {
+            font-size: 1.4rem;
+            line-height: 2;
+            margin-bottom: 1.5rem;
+        }
+
+        .slide strong {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .slide code {
+            background: #f5f5f5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+        }
+
+        .slide-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            margin: 2rem 0;
+            display: block;
+        }
+
+        .slide-image.center {
+            margin: 2rem auto;
+        }
+
+        .slide-image.full-width {
+            width: 100%;
+        }
+
+        .slide-image.medium {
+            max-width: 70%;
+            margin: 2rem auto;
+        }
+
+        .slide-image.small {
+            max-width: 50%;
+            margin: 2rem auto;
+        }
+
+        .title-slide {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .title-slide .slide-title {
+            color: white;
+            font-size: 4rem;
+            margin-bottom: 2rem;
+        }
+
+        .title-slide .slide-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 2rem;
+        }
+
+        .summary-slide {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .summary-slide h2 {
+            color: white;
+            border-bottom-color: white;
+        }
+
+        .summary-slide h3 {
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .summary-slide strong {
+            color: white;
+        }
+
+        .nav-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .nav-btn:hover {
+            background: rgba(102, 126, 234, 1);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:active {
+            transform: translateY(0);
+        }
+
+        .slide-indicator {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #667eea;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .slide {
+                display: block !important;
+                page-break-after: always;
+                position: relative;
+            }
+            .nav-controls, .slide-indicator {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 30px;
+            }
+            .slide-title {
+                font-size: 2.5rem;
+            }
+            .slide h2 {
+                font-size: 2rem;
+            }
+            .slide h3 {
+                font-size: 1.5rem;
+            }
+            .slide ul, .slide ol, .slide p {
+                font-size: 1.2rem;
+            }
+            .slide-image {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Slide 1: Title -->
+        <section class="slide active title-slide">
+            <h1 class="slide-title">7주차: 대규모 언어 모델(LLM)의 이해와 활용</h1>
+            <p class="slide-subtitle">초등영어와AI에듀테크</p>
+        </section>
+        <!-- Slide 2 -->
+        <section class="slide ">
+            <h2>오늘의 학습 목표</h2>
+            <ol>
+            <li><strong>대규모 언어 모델(LLM)</strong>의 작동 원리 이해</li>
+            <li>주요 LLM 모델의 특징 비교</li>
+            <li><strong>프롬프트 엔지니어링</strong> 개념 및 실습</li>
+            <li><strong>콘텍스트 엔지니어링</strong> 개념 및 실습</li>
+            </ol>
+        </section>
+        <!-- Slide 3 -->
+        <section class="slide ">
+            <h2>대규모 언어 모델(LLM)이란?</h2>
+            <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&auto=format&fit=crop" alt="AI 언어 모델" class="slide-image">
+            <h3>정의</h3>
+            <ul>
+            <li><strong>Large Language Model</strong>: 대량의 텍스트 데이터로 학습된 AI 모델</li>
+            <li>인간의 언어를 이해하고 생성하는 능력</li>
+            </ul>
+            <h3>특징</h3>
+            <ul>
+            <li>방대한 언어 지식</li>
+            <li>맥락 이해 능력</li>
+            <li>다양한 작업 수행 가능</li>
+            </ul>
+        </section>
+        <!-- Slide 4 -->
+        <section class="slide ">
+            <h2>LLM의 작동 원리</h2>
+            <img src="https://images.unsplash.com/photo-1555255707-c07966088b7b?w=800&auto=format&fit=crop" alt="AI 학습 과정" class="slide-image">
+            <h3>학습 과정</h3>
+            <ol>
+            <li><strong>사전 학습</strong>: 대량의 텍스트 데이터 학습</li>
+            <li><strong>파인튜닝</strong>: 특정 작업에 맞게 미세 조정</li>
+            <li><strong>추론</strong>: 새로운 입력에 대한 응답 생성</li>
+            </ol>
+            <h3>핵심 기술</h3>
+            <ul>
+            <li><strong>트랜스포머 아키텍처</strong>: 어텐션 메커니즘</li>
+            <li><strong>자기회귀 생성</strong>: 다음 단어 예측</li>
+            </ul>
+        </section>
+        <!-- Slide 5 -->
+        <section class="slide ">
+            <h2>주요 LLM 모델 비교</h2>
+            <h3>GPT 시리즈 (OpenAI)</h3>
+            <ul>
+            <li><strong>GPT-3.5, GPT-4</strong>: 강력한 언어 이해 및 생성</li>
+            <li><strong>특징</strong>: 창의적 텍스트 생성, 코드 작성</li>
+            <li><strong>활용</strong>: ChatGPT</li>
+            </ul>
+            <h3>Claude (Anthropic)</h3>
+            <ul>
+            <li><strong>Claude 3</strong>: 안전성과 정확성 중시</li>
+            <li><strong>특징</strong>: 긴 컨텍스트 처리, 윤리적 응답</li>
+            <li><strong>활용</strong>: Claude AI</li>
+            </ul>
+        </section>
+        <!-- Slide 6 -->
+        <section class="slide ">
+            <h2>주요 LLM 모델 비교 (계속)</h2>
+            <h3>Gemini (Google)</h3>
+            <ul>
+            <li><strong>Gemini Pro</strong>: 멀티모달 처리</li>
+            <li><strong>특징</strong>: 텍스트, 이미지, 음성 통합</li>
+            <li><strong>활용</strong>: Google AI Studio</li>
+            </ul>
+            <h3>기타 모델</h3>
+            <ul>
+            <li><strong>LLaMA</strong> (Meta): 오픈소스 모델</li>
+            <li><strong>PaLM</strong> (Google): 대규모 파라미터</li>
+            </ul>
+        </section>
+        <!-- Slide 7 -->
+        <section class="slide ">
+            <h2>LLM의 한계</h2>
+            <h3>주의사항</h3>
+            <ul>
+            <li><strong>환각(Hallucination)</strong>: 잘못된 정보 생성</li>
+            <li><strong>편향성</strong>: 학습 데이터의 편향 반영</li>
+            <li><strong>최신 정보 부족</strong>: 학습 시점 이후 정보 부족</li>
+            <li><strong>컨텍스트 제한</strong>: 일정 길이 이상의 텍스트 처리 어려움</li>
+            </ul>
+        </section>
+        <!-- Slide 8 -->
+        <section class="slide ">
+            <h2>프롬프트 엔지니어링이란?</h2>
+            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop" alt="프롬프트 엔지니어링" class="slide-image">
+            <h3>정의</h3>
+            <ul>
+            <li><strong>Prompt Engineering</strong>: AI에게 원하는 결과를 얻기 위한 입력 설계</li>
+            <li>효과적인 프롬프트 작성 기술</li>
+            </ul>
+            <h3>중요성</h3>
+            <ul>
+            <li>같은 모델도 프롬프트에 따라 결과가 다름</li>
+            <li>명확한 지시 = 더 나은 결과</li>
+            </ul>
+        </section>
+        <!-- Slide 9 -->
+        <section class="slide ">
+            <h2>프롬프트 엔지니어링 기법</h2>
+            <h3>1. 명확한 지시</h3>
+            <ul>
+            <li><strong>나쁜 예</strong>: "영어 수업 자료 만들어줘"</li>
+            <li><strong>좋은 예</strong>: "초등 3학년을 위한 '인사하기' 단원의 10분 수업 활동을 만들어줘. 듣기, 말하기 활동을 포함하고, 게임 요소를 활용해줘."</li>
+            </ul>
+        </section>
+        <!-- Slide 10 -->
+        <section class="slide ">
+            <h2>프롬프트 엔지니어링 기법 (계속)</h2>
+            <h3>2. 역할 부여</h3>
+            <ul>
+            <li>"당신은 초등 영어 교사입니다."</li>
+            <li>"당신은 영어 교육 전문가입니다."</li>
+            </ul>
+            <h3>3. 단계별 지시</h3>
+            <ul>
+            <li>"1단계: 목표 설정, 2단계: 활동 설계, 3단계: 평가 방법"</li>
+            </ul>
+        </section>
+        <!-- Slide 11 -->
+        <section class="slide ">
+            <h2>프롬프트 엔지니어링 기법 (계속)</h2>
+            <h3>4. 예시 제공 (Few-shot Learning)</h3>
+            <ul>
+            <li>원하는 형식의 예시를 보여줌</li>
+            <li>"다음과 같은 형식으로 작성해줘: [예시]"</li>
+            </ul>
+            <h3>5. 제약 조건 명시</h3>
+            <ul>
+            <li>"200단어 이내로", "초등학생 수준의 어휘만 사용"</li>
+            </ul>
+        </section>
+        <!-- Slide 12 -->
+        <section class="slide ">
+            <h2>프롬프트 엔지니어링 실습</h2>
+            <h3>실습 1: 수업 활동 생성</h3>
+            <p><strong>프롬프트</strong>:</p>
+            <p>"초등 4학년 '동물' 단원을 위한 말하기 활동을 만들어줘.</p>
+            <ul>
+            <li>활동 시간: 15분</li>
+            <li>AI 펭톡 활용</li>
+            <li>역할놀이 포함</li>
+            <li>평가 기준 포함"</li>
+            </ul>
+        </section>
+        <!-- Slide 13 -->
+        <section class="slide ">
+            <h2>프롬프트 엔지니어링 실습 (계속)</h2>
+            <h3>실습 2: 평가 루브릭 작성</h3>
+            <p><strong>프롬프트</strong>:</p>
+            <p>"초등 5학년 '음식 주문하기' 단원의 말하기 평가 루브릭을 만들어줘.</p>
+            <ul>
+            <li>4단계 평가 기준 (우수/보통/미흡/부족)</li>
+            <li>정확성, 유창성, 의사소통 능력 포함</li>
+            <li>각 단계별 구체적 설명 포함"</li>
+            </ul>
+        </section>
+        <!-- Slide 14 -->
+        <section class="slide ">
+            <h2>콘텍스트 엔지니어링이란?</h2>
+            <h3>정의</h3>
+            <ul>
+            <li><strong>Context Engineering</strong>: AI에게 필요한 배경 정보 제공</li>
+            <li>맥락을 구성하여 더 정확한 응답 유도</li>
+            </ul>
+            <h3>중요성</h3>
+            <ul>
+            <li>AI는 제공된 정보만 사용</li>
+            <li>충분한 맥락 = 더 나은 이해</li>
+            </ul>
+        </section>
+        <!-- Slide 15 -->
+        <section class="slide ">
+            <h2>콘텍스트 엔지니어링 기법</h2>
+            <h3>1. 배경 정보 제공</h3>
+            <ul>
+            <li>교과서 단원 정보</li>
+            <li>학습자 수준</li>
+            <li>수업 환경</li>
+            </ul>
+            <h3>2. 관련 자료 포함</h3>
+            <ul>
+            <li>교과서 내용</li>
+            <li>기존 수업 자료</li>
+            <li>참고 자료</li>
+            </ul>
+        </section>
+        <!-- Slide 16 -->
+        <section class="slide ">
+            <h2>콘텍스트 엔지니어링 기법 (계속)</h2>
+            <h3>3. 대화 맥락 유지</h3>
+            <ul>
+            <li>이전 대화 내용 참조</li>
+            <li>일관성 있는 대화</li>
+            <li>점진적 정보 추가</li>
+            </ul>
+            <h3>4. 시스템 프롬프트 활용</h3>
+            <ul>
+            <li>AI의 역할 설정</li>
+            <li>응답 스타일 지정</li>
+            <li>제약 조건 명시</li>
+            </ul>
+        </section>
+        <!-- Slide 17 -->
+        <section class="slide ">
+            <h2>콘텍스트 엔지니어링 실습</h2>
+            <h3>실습: 수업 지도안 작성</h3>
+            <p><strong>콘텍스트 제공</strong>:</p>
+            <p>```</p>
+            <p>교과서: 초등 영어 5학년</p>
+            <p>단원: "What would you like?"</p>
+            <p>학습 목표: 음식 주문하기 표현 학습</p>
+            <p>학습자: 초등 5학년, 기초 수준</p>
+            <p>수업 시간: 40분</p>
+            <p>```</p>
+            <p><strong>프롬프트</strong>: "위 정보를 바탕으로 수업 지도안을 작성해줘."</p>
+        </section>
+        <!-- Slide 18 -->
+        <section class="slide ">
+            <h2>LLM 활용 시 주의사항</h2>
+            <h3>교육적 윤리</h3>
+            <ul>
+            <li>학생 개인정보 보호</li>
+            <li>저작권 존중</li>
+            <li>AI 생성물 명시</li>
+            </ul>
+            <h3>품질 관리</h3>
+            <ul>
+            <li>생성된 내용 검토 필수</li>
+            <li>사실 확인</li>
+            <li>교육적 적절성 판단</li>
+            </ul>
+        </section>
+        <!-- Slide 19 -->
+        <section class="slide ">
+            <h2>실습 활동</h2>
+            <h3>팀별 과제</h3>
+            <ol>
+            <li>주어진 주제로 프롬프트 작성</li>
+            <li>LLM을 활용한 수업 자료 생성</li>
+            <li>결과 검토 및 개선</li>
+            <li>프롬프트 개선 시도</li>
+            </ol>
+            <h3>발표</h3>
+            <ul>
+            <li>효과적인 프롬프트 공유</li>
+            <li>생성된 자료 시연</li>
+            <li>개선 과정 설명</li>
+            </ul>
+        </section>
+        <!-- Slide 20 -->
+        <section class="slide ">
+            <h2>프롬프트 작성 체크리스트</h2>
+            <h3>필수 요소</h3>
+            <ul>
+            <li>[ ] 명확한 목표</li>
+            <li>[ ] 구체적인 지시</li>
+            <li>[ ] 역할 부여</li>
+            <li>[ ] 제약 조건</li>
+            <li>[ ] 원하는 형식</li>
+            </ul>
+        </section>
+        <!-- Slide 21 -->
+        <section class="slide ">
+            <h2>다음 주차 예고</h2>
+            <h3>8주차: 생성형 AI를 활용한 멀티미디어 수업 자료 제작</h3>
+            <ul>
+            <li>생성형 AI의 종류와 특징</li>
+            <li>시각 자료 제작 (단어 카드, 스토리텔링)</li>
+            <li>음성 자료 제작 (듣기 스크립트, 챈트)</li>
+            </ul>
+            <h3>준비사항</h3>
+            <ul>
+            <li>이미지 생성 AI 도구 (DALL-E, Midjourney 등)</li>
+            <li>음성 생성 도구</li>
+            </ul>
+        </section>
+        <!-- Slide 22 -->
+        <section class="slide summary-slide">
+            <h2>요약</h2>
+            <h3>핵심 개념</h3>
+            <ul>
+            <li><strong>LLM</strong>: 대규모 언어 모델, 언어 이해 및 생성</li>
+            <li><strong>프롬프트 엔지니어링</strong>: 효과적인 입력 설계</li>
+            <li><strong>콘텍스트 엔지니어링</strong>: 배경 정보 제공</li>
+            </ul>
+            <h3>주요 기법</h3>
+            <ul>
+            <li>명확한 지시, 역할 부여, 단계별 지시</li>
+            <li>예시 제공, 제약 조건 명시</li>
+            <li>배경 정보, 관련 자료, 맥락 유지</li>
+            </ul>
+            <h3>다음 단계</h3>
+            <ul>
+            <li>생성형 AI를 활용한 멀티미디어 자료 제작</li>
+            </ul>
+        </section>
+    </div>
+
+    <div class="slide-indicator">
+        <span id="current-slide">1</span> / <span id="total-slides">22</span>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" onclick="previousSlide()">이전</button>
+        <button class="nav-btn" onclick="nextSlide()">다음</button>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('total-slides').textContent = totalSlides;
+
+        function showSlide(index) {
+            if (index < 0) {
+                currentSlideIndex = totalSlides - 1;
+            } else if (index >= totalSlides) {
+                currentSlideIndex = 0;
+            } else {
+                currentSlideIndex = index;
+            }
+
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === currentSlideIndex) {
+                    slide.classList.add('active');
+                }
+            });
+
+            document.getElementById('current-slide').textContent = currentSlideIndex + 1;
+        }
+
+        function nextSlide() {
+            showSlide(currentSlideIndex + 1);
+        }
+
+        function previousSlide() {
+            showSlide(currentSlideIndex - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                previousSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                showSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                showSlide(totalSlides - 1);
+            }
+        });
+
+        // Touch gestures for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) {
+                nextSlide();
+            }
+            if (touchEndX > touchStartX + 50) {
+                previousSlide();
+            }
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
